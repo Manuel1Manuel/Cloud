@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000000">
+<title>CMD</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+}
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+}
+</style>
+</head>
+<body>
+<script>
+let audio;
+
+function startSound() {
+    if (audio) {
+        if (audio.state === "suspended") audio.resume();
+        return;
+    }
+
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) return;
+
+    audio = new AudioContextClass();
+
+    const oscillator = audio.createOscillator();
+    const overtone = audio.createOscillator();
+    const volume = audio.createGain();
+
+    oscillator.type = "sine";
+    oscillator.frequency.value = 65;
+
+    overtone.type = "sine";
+    overtone.frequency.value = 130;
+
+    volume.gain.value = 0.035;
+
+    oscillator.connect(volume);
+    overtone.connect(volume);
+    volume.connect(audio.destination);
+
+    oscillator.start();
+    overtone.start();
+}
+
+window.addEventListener("load", startSound);
+window.addEventListener("pointerdown", startSound);
+window.addEventListener("keydown", startSound);
+</script>
+</body>
+</html>

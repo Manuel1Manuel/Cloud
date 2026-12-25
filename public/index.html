@@ -27,7 +27,7 @@ button:disabled{opacity:.55;cursor:wait}
 <button id="increment" type="button" disabled>+1</button>
 <div id="status" role="status" aria-live="polite">Verbinde mit Cloudflare …</div>
 <div id="visitorInfo">Anonyme Browser-Statistik wird geladen …</div>
-<p id="privacy">Die zufällige Browser-ID wird in diesem Browser gespeichert. Sie identifiziert keine echte Person. Es werden keine IP-Adressen für diese Statistik gespeichert.</p>
+<p id="privacy">Die zufällige Browser-ID wird in diesem Browser gespeichert. Sie identifiziert keine echte Person. Es werden keine IP-Adressen für diese Statistik gespeichert. Statistik-Einträge werden nach 90 Tagen ohne Besuch gelöscht.</p>
 <button id="deleteId" type="button">Meine Browser-ID und Daten löschen</button>
 </main>
 <script>
@@ -87,8 +87,8 @@ async function registerVisit() {
 
     const data = await response.json();
     visitorInfoElement.textContent =
-        "Dieser Browser: " + data.visits + " Besuche · Insgesamt: " +
-        data.totalBrowsers + " unterschiedliche Browser";
+        "Dieser Browser: " + data.visits + " Besuche · Aktive Browser (90 Tage): " +
+        data.activeBrowsers;
 }
 
 async function loadCounter() {
@@ -145,8 +145,8 @@ deleteButton.addEventListener("click", async () => {
         localStorage.removeItem("cloud_browser_id");
         browserId = null;
         visitorInfoElement.textContent =
-            "Dein Statistik-Eintrag wurde gelöscht · Insgesamt: " +
-            data.totalBrowsers + " unterschiedliche Browser";
+            "Dein Statistik-Eintrag wurde gelöscht · Aktive Browser (90 Tage): " +
+            data.activeBrowsers;
         setStatus("Browser-ID und gespeicherter Eintrag gelöscht");
     } catch (error) {
         setStatus("Löschen fehlgeschlagen. Bitte erneut versuchen.", true);

@@ -63,12 +63,18 @@ export class Counter extends DurableObject {
                     .toArray()[0].total;
 
                 return Response.json(
-                    { deleted: true, totalBrowsers: total },
+                    { deleted: true, activeBrowsers: total },
                     { headers: { "Cache-Control": "no-store" } }
                 );
             }
 
             const now = Date.now();
+            const retentionLimit = now - 90 * 24 * 60 * 60 * 1000;
+
+            this.ctx.storage.sql.exec(
+                "DELETE FROM visitors WHERE last_seen < ?",
+                retentionLimit
+            );
 
             this.ctx.storage.sql.exec(
                 `INSERT INTO visitors (browser_id, first_seen, last_seen, visits)
@@ -90,7 +96,7 @@ export class Counter extends DurableObject {
                 .toArray()[0].total;
 
             return Response.json(
-                { visits: visitor.visits, totalBrowsers: total },
+                { visits: visitor.visits, activeBrowsers: total },
                 { headers: { "Cache-Control": "no-store" } }
             );
         }
